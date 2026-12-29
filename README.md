@@ -47,6 +47,41 @@ The versioned Windows package includes an `.exe` launcher, Python and the deskto
 runtime. See [portable setup, model downloads and troubleshooting](docs/windows-portable.md).
 The first launch prepares verified models with visible progress and a retry button.
 
+## System requirements
+
+What is verified in this repository versus what is still open, so you know what to
+expect before installing:
+
+- **Operating systems:** Windows (setup.ps1 / setup.bat), Linux and macOS (setup.sh).
+  CI installs the requirements manifests on Windows, Linux and macOS.
+- **Python:** The Windows installers download their own embedded Python 3.12.7 and
+  need no system Python. On Linux/macOS, setup.sh needs Python 3.10+ and prefers
+  3.12, then 3.11, then 3.10. The application CI currently validates Python 3.12;
+  Python 3.13+ compatibility is still being tracked in #58.
+- **Disk space:** Setup downloads two models: LaMA `big-lama.pt` (~196 MB) and
+  Florence-2 (~1.5 GB). They are cached and reused - LaMA lives in
+  `$TORCH_HOME/hub/checkpoints/` or `~/.cache/torch/hub/checkpoints/`
+  (details in [docs/lama-runtime.md](docs/lama-runtime.md)).
+- **CPU:** Supported on all platforms. On Linux, setup.sh installs CPU wheels from
+  the official PyTorch `cpu` index when `nvidia-smi` is not found.
+- **GPU (NVIDIA CUDA):** When `nvidia-smi` is found, Linux setup selects the
+  official CUDA 12.6 wheel index (torch 2.14 + torchvision 0.29). CPU and CUDA are
+  the supported inpainting devices; an unavailable requested CUDA device fails
+  explicitly. A generic PyPI installation is not a guarantee of a CUDA build
+  (see [docs/dependency-migration.md](docs/dependency-migration.md)).
+- **Not yet supported:** The inpainting runtime rejects MPS (Apple Silicon) until
+  its operators and results are validated; platform reports are collected in
+  #67. CI does not certify GPU execution, so CUDA results depend on your driver
+  and card generation.
+- **FFmpeg (optional):** Only needed to preserve audio when processing videos.
+
+No minimum RAM/VRAM figures are listed here: none have been measured with the
+input size and device recorded, and publishing unmeasured memory figures is
+something this project deliberately avoids. Real-world platform reports are
+collected in #22 and #67.
+
+---
+
 ## Installation
 
 ### Windows
